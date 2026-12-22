@@ -1,0 +1,90 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: linear-gradient(135deg, #090919, #211044, #090919);
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  color: #ff5722;
+  font-size: 38px;
+  margin: 25px 0;
+  text-shadow: 0 0 15px #ff3300;
+}
+
+h2 {
+  text-align: center;
+  margin: 20px;
+  color: #ffd54f;
+}
+
+#bakugan-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+  max-width: 1000px;
+  margin: 30px auto;
+}
+
+.bakugan-card {
+  background: linear-gradient(145deg, #29204b, #111126);
+  border: 2px solid #ff5722;
+  border-radius: 18px;
+  padding: 22px;
+  text-align: center;
+  box-shadow: 0 0 15px #ff572255;
+  transition: 0.3s;
+}
+
+.bakugan-card:hover {
+  transform: translateY(-7px);
+  box-shadow: 0 0 25px #ff5722;
+}
+
+.bakugan-card .emoji {
+  font-size: 65px;
+}
+
+.bakugan-card h3 {
+  color: #ffb74d;
+  margin: 12px;
+}
+
+button {
+  background: linear-gradient(90deg, #ff3d00, #ff9100);
+  color: white;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 10px;
+}
+
+button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 15px #ff5722;
+}
+
+#battle-result {
+  text-align: center;
+  font-size: 22px;
+  color: #ffd54f;
+  margin: 25px;
+}
+
+@media (max-width: 500px) {
+  h1 {
+    font-size: 29px;
+  }
+}
