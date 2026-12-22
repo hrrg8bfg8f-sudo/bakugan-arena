@@ -1,171 +1,529 @@
 
-
 <!DOCTYPE html>
-
 <html lang="ru">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
-<meta name="theme-color" content="#101326">
-
 <title>Bakugan Arena</title>
-
 <style>
-
 *{box-sizing:border-box}
-
-body{margin:0;background:#0b0d1a;color:white;font:16px system-ui;padding:16px}
-
-main{max-width:760px;margin:auto}
-
-h1{color:#ff704b;font-size:32px}
-
-h2{font-size:19px}
-
-.panel{background:linear-gradient(140deg,#30203b,#19213c);border:1px solid #55415d;border-radius:20px;padding:20px;margin:14px 0}
-
-button{border:0;border-radius:12px;padding:12px;color:white;background:#303958;font-weight:bold;font-size:15px;margin:4px}
-
-.primary{background:linear-gradient(90deg,#ff563d,#ff9145)}
-
-.card{width:calc(50% - 12px);min-height:82px;text-align:left;background:#202944;border:1px solid #59617e}
-
-.card b{display:block;color:#ffd16b}.card small{color:#bdc5df}
-
-.card:disabled{opacity:.3}.selected{outline:2px solid #ffc65b}
-
-#battle{display:none}.arena{text-align:center;background:radial-gradient(ellipse,#61452f,#24243d 65%,#13182c);padding:18px;border-radius:18px}
-
-.fighters{display:flex;justify-content:space-around;align-items:center;font-size:55px}
-
-.fighters small{display:block;font-size:13px}
-
-.rounds{display:flex;gap:6px}.rounds span{flex:1;background:#252d48;padding:9px;text-align:center;border-radius:8px;font-size:12px}
-
-#log{background:#171d32;border-radius:12px;padding:13px;line-height:1.6;margin:12px 0}
-
-.gold{color:#ffd16b;font-weight:bold}
-
+body{margin:0;padding:14px;font-family:Arial,sans-serif;color:white;text-align:center;background:linear-gradient(145deg,#160b32,#35104d,#10152e)}
+h1{color:#ffb52e;text-shadow:0 0 15px #ff5b00}
+h2{color:#ffd36b}
+.panel{max-width:900px;margin:14px auto;padding:15px;background:#211b3c;border:2px solid #7045a5;border-radius:16px}
+.players{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.player{flex:1;min-width:135px;padding:12px;border-radius:12px;background:#30234f}
+.dragonoid{border:2px solid #ff682d}
+.hydranoid{border:2px solid #6b8cff}
+.score{font-size:26px;font-weight:bold}
+button,select,input{font-size:15px;border-radius:10px;padding:11px;margin:4px}
+button{border:0;color:white;background:#7445b8;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.35}
+button.selected{background:#e58b19;outline:2px solid white}
+button.primary{background:#e45c16}
+input,select{width:100%;max-width:100%;background:#fff;color:#222;border:0}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.card{background:#34264f;border:1px solid #a17bc9;padding:10px 5px;border-radius:10px;min-width:0}
+.card strong{display:block;color:#ffd36b;margin-bottom:5px}
+.card small{display:block;color:#ddd}
+.card.used{opacity:.3}
+.status{font-size:18px;color:#ffe08a;min-height:28px}
+.hidden{display:none!important}
+#log{text-align:left;line-height:1.6;overflow-wrap:anywhere}
+.note{color:#c9bddc;font-size:13px}
+@media(min-width:650px){.cards{grid-template-columns:repeat(3,1fr)}}
 </style>
-
 </head>
+<body>
 
-<body><main>
-
-<header><b>BAKUGAN <span style="color:#ff593d">ARENA</span></b></header>
-
-<section id="home">
+<h1>🐉 BAKUGAN ARENA 🔥</h1>
+<p>Выбери бакугана, подготовь ловушку и вступай в битву!</p>
 
 <div class="panel">
+<h2>🐲 Выбор бакуганов</h2>
+<p>Твой бакуган</p>
+<input id="searchBakugan" placeholder="🔎 Найти бакугана..." oninput="showBakugans()">
+<select id="myBakugan" onchange="selectMy()"></select>
+<p id="myInfo">Выбери своего бойца</p>
 
-<p class="gold">СЕЗОНЫ 1–2 • ФАНАТСКАЯ ИГРА</p>
-
-<h1>БИТВА НАЧИНАЕТСЯ!</h1>
-
-<p>Дэн и Драго против Маскарада и Гидраноида. Выбирай карты, бросай бакугана и побеждай по G-силе!</p>
-
-<div style="font-size:76px">🐉🔥</div>
-
-<button class="primary" onclick="start()">НАЧАТЬ БОЙ</button>
-
+<p>Бакуган противника</p>
+<select id="enemyBakugan" onchange="selectEnemy()"></select>
+<p id="enemyInfo">Выбери противника</p>
+<button onclick="randomEnemy()">🎲 Случайный противник</button>
 </div>
 
-<div class="panel"><h2>Глава 1 — Battle Brawlers</h2>Миссия 3: Тень Маскарада</div>
-
-<div class="panel"><h2>Твоя команда</h2>🐉 Драго — Пайрус — 500 G</div>
-
-<div class="panel"><h2>Соперник</h2>🐲 Гидраноид — Даркус</div>
-
-</section>
-
-<section id="battle">
-
-<button onclick="menu()">← Меню</button>
-
-<h2>МИССИЯ 3: ТЕНЬ МАСКАРАДА</h2>
-
-<div class="arena">
-
-<div class="gold">АРЕНА БОЯ</div>
-
-<div class="fighters"><div>🐉<small>ДРАГО</small></div><b style="font-size:20px">VS</b><div>🐲<small>ГИДРАНОИД</small></div></div>
-
-<p>Дэн • Пайрус　　Маскарад • Даркус</p>
-
+<div class="panel">
+<div class="players">
+<div class="player dragonoid">
+<h2 id="myName">🔥 МОЙ БАКУГАН</h2>
+<div class="score" id="myScore">0 G</div>
+<div>Твой боец</div>
+</div>
+<div class="player hydranoid">
+<h2 id="enemyName">🌑 ПРОТИВНИК</h2>
+<div class="score" id="enemyScore">0 G</div>
+<div>Соперник</div>
+</div>
+</div>
 </div>
 
-<div class="rounds" id="rounds"></div>
+<div class="panel">
+<h2 id="roundTitle">Раунд 1 из 3</h2>
+<div class="status" id="status">Выбери карту ворот!</div>
+<p id="stepText">Сначала выбери арену.</p>
+</div>
 
-<h2>1. Карта ворот</h2><div id="gates"></div>
+<div class="panel">
+<h2>🏟️ Карты ворот и арены — 50 карт</h2>
+<div class="cards" id="arenaCards"></div>
+</div>
 
-<h2>2. Способность Драго</h2><div id="abilities"></div>
+<div class="panel">
+<h2>🤖 Бакуган-ловушки</h2>
+<p class="note">Выбери одну ловушку для дополнительной силы.</p>
+<div class="cards" id="trapCards"></div>
+</div>
 
-<button class="primary" onclick="fight()">БРОСИТЬ ДРАГО!</button>
+<div class="panel">
+<h2>⚡ Способности твоего бакугана</h2>
+<p id="abilityCount" class="note">10 карт твоего бакугана</p>
+<div class="cards" id="abilityCards"></div>
+</div>
 
-<button onclick="reset()">Сбросить выбор</button>
+<div class="panel">
+<h2>📜 История битвы</h2>
+<div id="log">Битва ещё не началась.</div>
+</div>
 
-<div id="log">Выбери карту ворот и способность.</div>
-
-<div id="next"></div>
-
-</section>
-
-</main>
+<div class="panel">
+<button class="primary" id="fightBtn" onclick="fight()" disabled>⚔️ Начать раунд</button>
+<button id="nextBtn" onclick="nextRound()" class="hidden">Следующий раунд ➜</button>
+<button onclick="restart()">🔄 Новая битва</button>
+<p class="note">В битве три раунда. Использованные карты не повторяются.</p>
+</div>
 
 <script>
+const bakugan100 = [
+["Драго","Пайрус"],["Дельта Драго","Пайрус"],
+["Ультимейт Драго","Пайрус"],["Перфект Драго","Пайрус"],
+["Гидраноид","Даркус"],["Двойной Гидраноид","Даркус"],
+["Альфа Гидраноид","Даркус"],["Преяс","Аквос"],
+["Преяс Диабло","Аквос"],["Преяс Анджело","Аквос"],
+["Тигрерра","Хаос"],["Блэйд Тигрерра","Хаос"],
+["Горем","Сабтерра"],["Хаммер Горем","Сабтерра"],
+["Скайресс","Вентус"],["Шторм Скайресс","Вентус"],
+["Ваверн","Аквос"],["Нага","Даркус"],
+["Сайлент Нага","Даркус"],["Рипер","Даркус"],
+["Центипойд","Сабтерра"],["Фальконер","Вентус"],
+["Фир Риппер","Даркус"],["Гриффон","Пайрус"],
+["Джаггерноид","Аквос"],["Лазермен","Даркус"],
+["Роботаллион","Хаос"],["Саурус","Пайрус"],
+["Серпеноид","Аквос"],["Стинглэш","Аквос"],
+["Циклоид","Сабтерра"],["Гаргоноид","Даркус"],
+["Хинойд","Хаос"],["Мэнион","Сабтерра"],
+["Мантрис","Вентус"],["Сидж","Сабтерра"],
+["Терроркло","Даркус"],["Тускор","Сабтерра"],
+["Би Страйкер","Вентус"],["Эль Кондор","Пайрус"],
+["Фортресс","Пайрус"],["Харпус","Вентус"],
+["Монарус","Вентус"],["Рэттлоид","Даркус"],
+["Сиреноид","Аквос"],["Тентаклир","Аквос"],
+["Лимулус","Аквос"],["Рэйвеноид","Вентус"],
+["Вариус","Пайрус"],["Вормквейк","Сабтерра"],
+["Аполлонир","Пайрус"],["Клейф","Сабтерра"],
+["Экзедра","Даркус"],["Фрош","Аквос"],
+["Ларс Лайон","Хаос"],["Обэрус","Вентус"],
+["Триклойд","Сабтерра"],["Драман","Даркус"],
+["Центорриор","Пайрус"],["Хэйреди","Даркус"],
+["Рабидер","Вентус"],["Тайген","Аквос"],
+["Фиф Паладин","Пайрус"],["Альтаир","Вентус"],
+["Бронтес","Даркус"],["Мега Бронтес","Даркус"],
+["Альто Бронтес","Даркус"],["Эльфин","Аквос"],
+["Дуал Эльфин","Аквос"],["Инграм","Вентус"],
+["Мастер Инграм","Вентус"],["Космик Инграм","Вентус"],
+["Немус","Хаос"],["Мега Немус","Хаос"],
+["Сент Немус","Хаос"],["Вильда","Сабтерра"],
+["Тандер Вильда","Сабтерра"],["Магма Вильда","Сабтерра"],
+["Персиваль","Даркус"],["Найт Персиваль","Даркус"],
+["Альфа Персиваль","Даркус"],["Миднайт Персиваль","Даркус"],
+["Гелиос","Пайрус"],["Вайпер Гелиос","Пайрус"],
+["Киборг Гелиос","Пайрус"],["Гелиос MK2","Пайрус"],
+["Нео Драго","Пайрус"],["Кросс Драго","Пайрус"],
+["Гипер Драго","Пайрус"],["Ультра Драго","Пайрус"],
+["Пиро Драго","Пайрус"],["Максус Драго","Пайрус"],
+["Фарброс","Пайрус"],["Дройод","Даркус"],
+["Бориатес","Сабтерра"],["Макубасс","Аквос"],
+["Алус","Вентус"],["Рекс Вулкан","Пайрус"],
+["Сильви","Вентус"],["Джелдон","Аквос"],
+["Рэффлезиан","Хаос"]
+];
 
-const G=[["Поле Пайруса",100],["Врата стихий",70],["Драконья арена",120],["Огненный рубеж",100],["Врата энергии",80],["Поле равновесия",60],["Ловушка пламени",90],["Врата возмездия",110],["Пылающий горизонт",140],["Последний рубеж",180]];
+const arenas = [
+["Поле Пайруса",100,"Усиление огня"],
+["Врата стихий",70,"Все стихии"],
+["Драконья арена",120,"Драконы"],
+["Огненный рубеж",100,"Пайрус"],
+["Врата энергии",80,"Энергия"],
+["Поле равновесия",60,"Баланс"],
+["Ловушка пламени",90,"Огонь"],
+["Врата возмездия",110,"Атака"],
+["Пылающий горизонт",140,"Пайрус"],
+["Последний рубеж",180,"Защита"],
+["Вулканический кратер",200,"Пайрус"],
+["Ледяная крепость",170,"Аквос"],
+["Храм драконов",220,"Драконы"],
+["Замок теней",190,"Даркус"],
+["Затерянный мир",160,"Сабтерра"],
+["Арена вечности",250,"Все стихии"],
+["Долина драконов",210,"Драконы"],
+["Кристальное поле",150,"Энергия"],
+["Тёмная бездна",230,"Даркус"],
+["Небесная крепость",240,"Вентус"],
+["Врата Пайруса",130,"Пайрус"],
+["Врата Аквоса",130,"Аквос"],
+["Врата Сабтерры",130,"Сабтерра"],
+["Врата Вентуса",130,"Вентус"],
+["Врата Хаоса",130,"Хаос"],
+["Врата Даркуса",130,"Даркус"],
+["Огненная корона",160,"Огонь"],
+["Водный поток",160,"Вода"],
+["Каменный щит",160,"Защита"],
+["Теневой вихрь",160,"Тьма"],
+["Сила дракона",180,"Драконы"],
+["Мощь титана",190,"Сила"],
+["Энергия Вестрои",200,"Энергия"],
+["Щит бакугана",150,"Защита"],
+["Разрушительный удар",210,"Атака"],
+["Суперскорость",170,"Скорость"],
+["Двойная энергия",220,"Энергия"],
+["Кристалл силы",180,"Усиление"],
+["Древняя мощь",230,"Древняя сила"],
+["Абсолютная защита",200,"Защита"],
+["Карта Максус",250,"Специальная"],
+["Карта Гелиоса",240,"Специальная"],
+["Карта Драго",230,"Специальная"],
+["Карта Гидраноида",230,"Специальная"],
+["Карта Гелиоса MK2",260,"Специальная"],
+["Врата Нью-Вестрои",200,"Второй сезон"],
+["Механические врата",220,"Механические"],
+["Врата ловушек",180,"Ловушки"],
+["Врата Альтаира",240,"Альтаир"],
+["Врата Гелиоса",270,"Пайрус"]
+];
 
-const A=[["Огненный удар",100],["Драконий импульс",180],["Пламенный щит",70],["Огненный вихрь",140],["Пылающие крылья",120],["Энергия Пайруса",160],["Драконье пламя",200],["Огненная контратака",130],["Вспышка дракона",220],["Последнее пламя",300]];
+const traps = [
+["Tripod Epsilon",100],
+["Dynamo",120],
+["Piercian",110],
+["Baliton",130],
+["Hexados",140],
+["Foxbat",100],
+["Scorpion",120],
+["Metalfencer",150],
+["Tripod Theta",130],
+["Tripod Delta",110]
+];
 
-const EG=[["Тёмное поле",100],["Врата Даркуса",90],["Арена теней",130],["Поглощение света",110],["Чёрный барьер",80],["Поле кошмара",120],["Ловушка тьмы",100],["Врата страха",140],["Тёмный горизонт",150],["Последняя тень",180]];
+const enemyArenas = [
+["Тёмные врата",100],["Ледяное поле",120],
+["Арена теней",150],["Врата разрушения",180],
+["Чёрная бездна",200],["Поле хаоса",140],
+["Крепость тьмы",220],["Лунная арена",160],
+["Врата кошмара",250],["Зал трёх голов",280]
+];
 
-const EA=[["Тёмный импульс",180],["Укус тьмы",140],["Тёмный барьер",100],["Когти бездны",130],["Вихрь Даркуса",160],["Поглощение энергии",170],["Мрак ночи",200],["Теневой рывок",120],["Гнев Гидраноида",220],["Абсолютная тьма",280]];
+// 10 шаблонов для каждого бакугана.
+// Игра создаёт 1000 отдельных карт из 100 бакуганов.
+const abilityTemplates = [
+["Удар силы",100],
+["Энергетический взрыв",120],
+["Мощная атака",140],
+["Защитный барьер",110],
+["Стихийный шторм",160],
+["Секретная техника",180],
+["Суперудар",200],
+["Абсолютная энергия",220],
+["Разрушительная волна",250],
+["Финальная способность",300]
+];
 
-let r=1,w=0,sg=-1,sa=-1,ug=[],ua=[],eug=[],eua=[],results=[];
+const allAbilities = bakugan100.flatMap((bakugan, bakuganIndex) =>
+ abilityTemplates.map((template, abilityIndex) => ({
+  id: bakuganIndex * 10 + abilityIndex,
+  bakuganIndex: bakuganIndex,
+  bakuganName: bakugan[0],
+  name: bakugan[0] + " — " + template[0],
+  power: template[1] + (bakuganIndex % 5) * 10,
+  element: bakugan[1],
+  description: template[0] + " стихии " + bakugan[1]
+ }))
+);
 
-function start(){r=1;w=0;sg=sa=-1;ug=[];ua=[];eug=[];eua=[];results=[];document.getElementById('home').style.display='none';document.getElementById('battle').style.display='block';draw()}
+let round=1;
+let myScore=0;
+let enemyScore=0;
+let myIndex=0;
+let enemyIndex=4;
+let chosenArena=null;
+let chosenTrap=null;
+let chosenAbility=null;
+let usedArenas=[];
+let usedTraps=[];
+let usedAbilities=[];
+let finished=false;
 
-function menu(){document.getElementById('battle').style.display='none';document.getElementById('home').style.display='block'}
-
-function deck(id,list,used,type){document.getElementById(id).innerHTML=list.map((c,i)=>`<button class="card ${((type==='g'?sg:sa)===i)?'selected':''}" ${used.includes(i)?'disabled':''} onclick="pick('${type}',${i})"><b>${c[0]}</b><small>${used.includes(i)?'Использована':'+'+c[1]+' G'}</small></button>`).join('')}
-
-function draw(){document.getElementById('rounds').innerHTML=[1,2,3].map(n=>`<span>${n<r?(results[n-1]?'✓':'×'):n===r?'▶ Раунд '+n:'Раунд '+n}</span>`).join('');deck('gates',G,ug,'g');deck('abilities',A,ua,'a');document.getElementById('next').innerHTML=''}
-
-function pick(t,i){if(t==='g')sg=i;else sa=i;draw()}
-
-function reset(){sg=sa=-1;draw()}
-
-function fight(){
-
-if(sg<0||sa<0){document.getElementById('log').textContent='Выбери одну карту ворот и одну способность!';return}
-
-ug.push(sg);ua.push(sa);
-
-let eg=EG.map((x,i)=>i).filter(i=>!eug.includes(i));eg=eg[Math.floor(Math.random()*eg.length)];eug.push(eg);
-
-let ea=EA.map((x,i)=>i).filter(i=>!eua.includes(i));ea=ea[Math.floor(Math.random()*ea.length)];eua.push(ea);
-
-let p=540+G[sg][1]+A[sa][1], enemy=555+EG[eg][1]+EA[ea][1]+Math.floor(Math.random()*31),win=p>=enemy;
-
-if(win)w++;results.push(win);
-
-document.getElementById('log').innerHTML=`🐉 Драго: <b>${p} G</b><br>${G[sg][0]} и ${A[sa][0]}<hr>🐲 Гидраноид: <b>${enemy} G</b><br>${EG[eg][0]} и ${EA[ea][0]}<p class="gold">${win?'ПОБЕДА ДЭНА! 🔥':'РАУНД ЗА МАСКАРАДОМ'}</p><small>Карты обеих сторон использованы до конца боя.</small>`;
-
-draw();document.getElementById('next').innerHTML=r<3?'<button class="primary" onclick="next()">СЛЕДУЮЩИЙ РАУНД →</button>':`<h2 class="gold">ИТОГ: ${w} : ${3-w}</h2><h2>${w>=2?'ДЭН И ДРАГО ПОБЕДИЛИ!':'МАСКАРАД ПОБЕДИЛ!'}</h2><button class="primary" onclick="finish()">ЗАВЕРШИТЬ БОЙ</button>`;
-
-document.querySelectorAll('#gates button,#abilities button').forEach(b=>b.disabled=true);
-
+function power(index){
+ return 300+(index%10)*20;
 }
 
-function next(){r++;sg=sa=-1;document.getElementById('log').textContent='Новый раунд! Выбери ещё не использованные карты.';draw()}
+function myAbilities(){
+ return allAbilities.filter(a=>a.bakuganIndex===myIndex);
+}
 
-function finish(){localStorage.setItem('bakugan-mission-3',JSON.stringify({wins:w,completed:true}));menu()}
+function enemyAbilitiesForSelected(){
+ return allAbilities.filter(a=>a.bakuganIndex===enemyIndex);
+}
+
+function showBakugans(){
+ const search=document.getElementById("searchBakugan").value.toLowerCase();
+ const select=document.getElementById("myBakugan");
+ select.innerHTML="";
+ bakugan100.forEach((b,i)=>{
+  if(b[0].toLowerCase().includes(search)){
+   const option=document.createElement("option");
+   option.value=i;
+   option.textContent=(i+1)+". "+b[0]+" — "+b[1];
+   select.appendChild(option);
+  }
+ });
+ if([...select.options].some(o=>Number(o.value)===myIndex)){
+  select.value=myIndex;
+ }else if(select.options.length){
+  select.selectedIndex=0;
+  myIndex=Number(select.value);
+ }
+ selectMy();
+}
+
+function fillEnemy(){
+ const select=document.getElementById("enemyBakugan");
+ select.innerHTML="";
+ bakugan100.forEach((b,i)=>{
+  const option=document.createElement("option");
+  option.value=i;
+  option.textContent=(i+1)+". "+b[0]+" — "+b[1];
+  select.appendChild(option);
+ });
+ select.value=enemyIndex;
+}
+
+function selectMy(){
+ const s=document.getElementById("myBakugan");
+ if(!s.value)return;
+ const newIndex=Number(s.value);
+ if(newIndex!==myIndex){
+  myIndex=newIndex;
+  chosenAbility=null;
+ }
+ const b=bakugan100[myIndex];
+ document.getElementById("myInfo").textContent=
+ "🔥 "+b[0]+" | "+b[1]+" | "+power(myIndex)+" G";
+ document.getElementById("myName").textContent="🔥 "+b[0].toUpperCase();
+ draw();
+}
+
+function selectEnemy(){
+ const s=document.getElementById("enemyBakugan");
+ const newIndex=Number(s.value);
+ if(newIndex!==enemyIndex){
+  enemyIndex=newIndex;
+ }
+ const b=bakugan100[enemyIndex];
+ document.getElementById("enemyInfo").textContent=
+ "🌑 "+b[0]+" | "+b[1]+" | "+power(enemyIndex)+" G";
+ document.getElementById("enemyName").textContent="🌑 "+b[0].toUpperCase();
+}
+
+function randomEnemy(){
+ let n;
+ do{n=Math.floor(Math.random()*bakugan100.length)}
+ while(n===myIndex);
+ document.getElementById("enemyBakugan").value=n;
+ selectEnemy();
+}
+
+function draw(){
+ document.getElementById("myScore").textContent=myScore+" G";
+ document.getElementById("enemyScore").textContent=enemyScore+" G";
+ document.getElementById("roundTitle").textContent="Раунд "+round+" из 3";
+
+ document.getElementById("arenaCards").innerHTML=arenas.map((c,i)=>`
+ <button class="card ${usedArenas.includes(i)?"used":""} ${chosenArena===i?"selected":""}"
+ ${usedArenas.includes(i)||finished?"disabled":""}
+ onclick="chooseArena(${i})">
+ <strong>${c[0]}</strong><small>+${c[1]} G · ${c[2]}</small>
+ </button>`).join("");
+
+ document.getElementById("trapCards").innerHTML=traps.map((c,i)=>`
+ <button class="card ${usedTraps.includes(i)?"used":""} ${chosenTrap===i?"selected":""}"
+ ${usedTraps.includes(i)||finished?"disabled":""}
+ onclick="chooseTrap(${i})">
+ <strong>🤖 ${c[0]}</strong><small>+${c[1]} G</small>
+ </button>`).join("");
+
+ const abilities=myAbilities();
+ document.getElementById("abilityCount").textContent=
+ "У "+bakugan100[myIndex][0]+" есть 10 собственных карт. Всего в игре: "+allAbilities.length+" карт.";
+
+ document.getElementById("abilityCards").innerHTML=abilities.map((c,i)=>`
+ <button class="card ${usedAbilities.includes(c.id)?"used":""} ${chosenAbility===c.id?"selected":""}"
+ ${usedAbilities.includes(c.id)||finished?"disabled":""}
+ onclick="chooseAbility(${c.id})">
+ <strong>⚡ ${c.name}</strong>
+ <small>+${c.power} G · ${c.element}</small>
+ <small>${c.description}</small>
+ </button>`).join("");
+
+ document.getElementById("fightBtn").disabled=
+ chosenArena===null||chosenTrap===null||chosenAbility===null||finished;
+}
+
+function chooseArena(i){
+ if(finished||usedArenas.includes(i))return;
+ chosenArena=i;
+ document.getElementById("status").textContent="Арена: "+arenas[i][0];
+ document.getElementById("stepText").textContent="Теперь выбери ловушку!";
+ draw();
+}
+
+function chooseTrap(i){
+ if(finished||usedTraps.includes(i))return;
+ chosenTrap=i;
+ document.getElementById("status").textContent="Ловушка: "+traps[i][0];
+ document.getElementById("stepText").textContent="Теперь выбери способность!";
+ draw();
+}
+
+function chooseAbility(id){
+ if(finished||usedAbilities.includes(id))return;
+ chosenAbility=id;
+ const ability=allAbilities.find(a=>a.id===id);
+ document.getElementById("status").textContent="Способность: "+ability.name;
+ document.getElementById("stepText").textContent="Нажми «Начать раунд»!";
+ draw();
+}
+
+function fight(){
+ if(chosenArena===null||chosenTrap===null||chosenAbility===null||finished)return;
+
+ const mine=bakugan100[myIndex];
+ const enemy=bakugan100[enemyIndex];
+ const arena=arenas[chosenArena];
+ const trap=traps[chosenTrap];
+ const ability=allAbilities.find(a=>a.id===chosenAbility);
+
+ const enemyArena=enemyArenas[Math.floor(Math.random()*enemyArenas.length)];
+ const enemyAbilityList=enemyAbilitiesForSelected();
+ const enemyAvailable=enemyAbilityList.filter(a=>!usedEnemyAbilities.includes(a.id));
+ const enemyAbility=enemyAvailable[Math.floor(Math.random()*enemyAvailable.length)];
+ const enemyTrap=traps[Math.floor(Math.random()*traps.length)];
+
+ const myPower=power(myIndex)+arena[1]+trap[1]+ability.power;
+ const enemyPower=power(enemyIndex)+enemyArena[1]+enemyTrap[1]+enemyAbility.power;
+
+ myScore+=myPower;
+ enemyScore+=enemyPower;
+
+ usedArenas.push(chosenArena);
+ usedTraps.push(chosenTrap);
+ usedAbilities.push(chosenAbility);
+ usedEnemyAbilities.push(enemyAbility.id);
+ finished=true;
+
+ const result=myPower>enemyPower?
+ "🔥 "+mine[0]+" ПОБЕЖДАЕТ!":
+ myPower<enemyPower?
+ "🌑 "+enemy[0]+" ПОБЕЖДАЕТ!":"🤝 НИЧЬЯ!";
+
+ document.getElementById("status").textContent=result;
+ document.getElementById("stepText").textContent=
+ mine[0]+": "+myPower+" G | "+enemy[0]+": "+enemyPower+" G";
+
+ document.getElementById("log").innerHTML+=`
+ <hr><b>Раунд ${round}</b><br>
+ 🔥 ${mine[0]}<br>
+ Арена: ${arena[0]} (+${arena[1]} G)<br>
+ Ловушка: ${trap[0]} (+${trap[1]} G)<br>
+ Способность: ${ability.name} (+${ability.power} G)<br>
+ <b>Итого: ${myPower} G</b><br><br>
+ 🌑 ${enemy[0]}<br>
+ Арена: ${enemyArena[0]} (+${enemyArena[1]} G)<br>
+ Ловушка: ${enemyTrap[0]} (+${enemyTrap[1]} G)<br>
+ Способность: ${enemyAbility.name} (+${enemyAbility.power} G)<br>
+ <b>Итого: ${enemyPower} G</b><br>
+ <b>${result}</b>`;
+
+ document.getElementById("fightBtn").classList.add("hidden");
+
+ if(round<3){
+  document.getElementById("nextBtn").classList.remove("hidden");
+ }else{
+  const finalResult=myScore>enemyScore?
+   "🏆 "+mine[0]+" ВЫИГРАЛ БИТВУ!":
+   myScore<enemyScore?
+   "🏆 "+enemy[0]+" ВЫИГРАЛ БИТВУ!":
+   "🤝 БИТВА ЗАКОНЧИЛАСЬ НИЧЬЕЙ!";
+  document.getElementById("status").textContent=finalResult;
+  document.getElementById("stepText").textContent=
+   "Итог: "+mine[0]+" "+myScore+" G — "+enemy[0]+" "+enemyScore+" G";
+  document.getElementById("log").innerHTML+="<h3>"+finalResult+"</h3>";
+  document.getElementById("nextBtn").classList.add("hidden");
+ }
+ draw();
+}
+
+let usedEnemyAbilities=[];
+
+function nextRound(){
+ if(round>=3)return;
+ round++;
+ chosenArena=null;
+ chosenTrap=null;
+ chosenAbility=null;
+ finished=false;
+
+ document.getElementById("status").textContent="Выбери карту ворот!";
+ document.getElementById("stepText").textContent="Сначала выбери арену.";
+ document.getElementById("fightBtn").classList.remove("hidden");
+ document.getElementById("nextBtn").classList.add("hidden");
+ draw();
+}
+
+function restart(){
+ round=1;
+ myScore=0;
+ enemyScore=0;
+ chosenArena=null;
+ chosenTrap=null;
+ chosenAbility=null;
+ usedArenas=[];
+ usedTraps=[];
+ usedAbilities=[];
+ usedEnemyAbilities=[];
+ finished=false;
+
+ document.getElementById("log").innerHTML="Битва ещё не началась.";
+ document.getElementById("status").textContent="Выбери карту ворот!";
+ document.getElementById("stepText").textContent="Сначала выбери арену.";
+ document.getElementById("fightBtn").classList.remove("hidden");
+ document.getElementById("nextBtn").classList.add("hidden");
+ draw();
+}
+
+fillEnemy();
+showBakugans();
+selectEnemy();
+draw();
 
 </script>
-
-</body></html>
+</body>
+</html>
