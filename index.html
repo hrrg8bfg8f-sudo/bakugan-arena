@@ -1,0 +1,171 @@
+
+
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#101326">
+
+<title>Bakugan Arena</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#0b0d1a;color:white;font:16px system-ui;padding:16px}
+
+main{max-width:760px;margin:auto}
+
+h1{color:#ff704b;font-size:32px}
+
+h2{font-size:19px}
+
+.panel{background:linear-gradient(140deg,#30203b,#19213c);border:1px solid #55415d;border-radius:20px;padding:20px;margin:14px 0}
+
+button{border:0;border-radius:12px;padding:12px;color:white;background:#303958;font-weight:bold;font-size:15px;margin:4px}
+
+.primary{background:linear-gradient(90deg,#ff563d,#ff9145)}
+
+.card{width:calc(50% - 12px);min-height:82px;text-align:left;background:#202944;border:1px solid #59617e}
+
+.card b{display:block;color:#ffd16b}.card small{color:#bdc5df}
+
+.card:disabled{opacity:.3}.selected{outline:2px solid #ffc65b}
+
+#battle{display:none}.arena{text-align:center;background:radial-gradient(ellipse,#61452f,#24243d 65%,#13182c);padding:18px;border-radius:18px}
+
+.fighters{display:flex;justify-content:space-around;align-items:center;font-size:55px}
+
+.fighters small{display:block;font-size:13px}
+
+.rounds{display:flex;gap:6px}.rounds span{flex:1;background:#252d48;padding:9px;text-align:center;border-radius:8px;font-size:12px}
+
+#log{background:#171d32;border-radius:12px;padding:13px;line-height:1.6;margin:12px 0}
+
+.gold{color:#ffd16b;font-weight:bold}
+
+</style>
+
+</head>
+
+<body><main>
+
+<header><b>BAKUGAN <span style="color:#ff593d">ARENA</span></b></header>
+
+<section id="home">
+
+<div class="panel">
+
+<p class="gold">СЕЗОНЫ 1–2 • ФАНАТСКАЯ ИГРА</p>
+
+<h1>БИТВА НАЧИНАЕТСЯ!</h1>
+
+<p>Дэн и Драго против Маскарада и Гидраноида. Выбирай карты, бросай бакугана и побеждай по G-силе!</p>
+
+<div style="font-size:76px">🐉🔥</div>
+
+<button class="primary" onclick="start()">НАЧАТЬ БОЙ</button>
+
+</div>
+
+<div class="panel"><h2>Глава 1 — Battle Brawlers</h2>Миссия 3: Тень Маскарада</div>
+
+<div class="panel"><h2>Твоя команда</h2>🐉 Драго — Пайрус — 500 G</div>
+
+<div class="panel"><h2>Соперник</h2>🐲 Гидраноид — Даркус</div>
+
+</section>
+
+<section id="battle">
+
+<button onclick="menu()">← Меню</button>
+
+<h2>МИССИЯ 3: ТЕНЬ МАСКАРАДА</h2>
+
+<div class="arena">
+
+<div class="gold">АРЕНА БОЯ</div>
+
+<div class="fighters"><div>🐉<small>ДРАГО</small></div><b style="font-size:20px">VS</b><div>🐲<small>ГИДРАНОИД</small></div></div>
+
+<p>Дэн • Пайрус　　Маскарад • Даркус</p>
+
+</div>
+
+<div class="rounds" id="rounds"></div>
+
+<h2>1. Карта ворот</h2><div id="gates"></div>
+
+<h2>2. Способность Драго</h2><div id="abilities"></div>
+
+<button class="primary" onclick="fight()">БРОСИТЬ ДРАГО!</button>
+
+<button onclick="reset()">Сбросить выбор</button>
+
+<div id="log">Выбери карту ворот и способность.</div>
+
+<div id="next"></div>
+
+</section>
+
+</main>
+
+<script>
+
+const G=[["Поле Пайруса",100],["Врата стихий",70],["Драконья арена",120],["Огненный рубеж",100],["Врата энергии",80],["Поле равновесия",60],["Ловушка пламени",90],["Врата возмездия",110],["Пылающий горизонт",140],["Последний рубеж",180]];
+
+const A=[["Огненный удар",100],["Драконий импульс",180],["Пламенный щит",70],["Огненный вихрь",140],["Пылающие крылья",120],["Энергия Пайруса",160],["Драконье пламя",200],["Огненная контратака",130],["Вспышка дракона",220],["Последнее пламя",300]];
+
+const EG=[["Тёмное поле",100],["Врата Даркуса",90],["Арена теней",130],["Поглощение света",110],["Чёрный барьер",80],["Поле кошмара",120],["Ловушка тьмы",100],["Врата страха",140],["Тёмный горизонт",150],["Последняя тень",180]];
+
+const EA=[["Тёмный импульс",180],["Укус тьмы",140],["Тёмный барьер",100],["Когти бездны",130],["Вихрь Даркуса",160],["Поглощение энергии",170],["Мрак ночи",200],["Теневой рывок",120],["Гнев Гидраноида",220],["Абсолютная тьма",280]];
+
+let r=1,w=0,sg=-1,sa=-1,ug=[],ua=[],eug=[],eua=[],results=[];
+
+function start(){r=1;w=0;sg=sa=-1;ug=[];ua=[];eug=[];eua=[];results=[];document.getElementById('home').style.display='none';document.getElementById('battle').style.display='block';draw()}
+
+function menu(){document.getElementById('battle').style.display='none';document.getElementById('home').style.display='block'}
+
+function deck(id,list,used,type){document.getElementById(id).innerHTML=list.map((c,i)=>`<button class="card ${((type==='g'?sg:sa)===i)?'selected':''}" ${used.includes(i)?'disabled':''} onclick="pick('${type}',${i})"><b>${c[0]}</b><small>${used.includes(i)?'Использована':'+'+c[1]+' G'}</small></button>`).join('')}
+
+function draw(){document.getElementById('rounds').innerHTML=[1,2,3].map(n=>`<span>${n<r?(results[n-1]?'✓':'×'):n===r?'▶ Раунд '+n:'Раунд '+n}</span>`).join('');deck('gates',G,ug,'g');deck('abilities',A,ua,'a');document.getElementById('next').innerHTML=''}
+
+function pick(t,i){if(t==='g')sg=i;else sa=i;draw()}
+
+function reset(){sg=sa=-1;draw()}
+
+function fight(){
+
+if(sg<0||sa<0){document.getElementById('log').textContent='Выбери одну карту ворот и одну способность!';return}
+
+ug.push(sg);ua.push(sa);
+
+let eg=EG.map((x,i)=>i).filter(i=>!eug.includes(i));eg=eg[Math.floor(Math.random()*eg.length)];eug.push(eg);
+
+let ea=EA.map((x,i)=>i).filter(i=>!eua.includes(i));ea=ea[Math.floor(Math.random()*ea.length)];eua.push(ea);
+
+let p=540+G[sg][1]+A[sa][1], enemy=555+EG[eg][1]+EA[ea][1]+Math.floor(Math.random()*31),win=p>=enemy;
+
+if(win)w++;results.push(win);
+
+document.getElementById('log').innerHTML=`🐉 Драго: <b>${p} G</b><br>${G[sg][0]} и ${A[sa][0]}<hr>🐲 Гидраноид: <b>${enemy} G</b><br>${EG[eg][0]} и ${EA[ea][0]}<p class="gold">${win?'ПОБЕДА ДЭНА! 🔥':'РАУНД ЗА МАСКАРАДОМ'}</p><small>Карты обеих сторон использованы до конца боя.</small>`;
+
+draw();document.getElementById('next').innerHTML=r<3?'<button class="primary" onclick="next()">СЛЕДУЮЩИЙ РАУНД →</button>':`<h2 class="gold">ИТОГ: ${w} : ${3-w}</h2><h2>${w>=2?'ДЭН И ДРАГО ПОБЕДИЛИ!':'МАСКАРАД ПОБЕДИЛ!'}</h2><button class="primary" onclick="finish()">ЗАВЕРШИТЬ БОЙ</button>`;
+
+document.querySelectorAll('#gates button,#abilities button').forEach(b=>b.disabled=true);
+
+}
+
+function next(){r++;sg=sa=-1;document.getElementById('log').textContent='Новый раунд! Выбери ещё не использованные карты.';draw()}
+
+function finish(){localStorage.setItem('bakugan-mission-3',JSON.stringify({wins:w,completed:true}));menu()}
+
+</script>
+
+</body></html>
